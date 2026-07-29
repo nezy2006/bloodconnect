@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - BloodConnect Rwanda{% endblock %}
+{% block content %}
+
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <h3>Admin Panel</h3>
+        <a class="admin-sidebar-link {{ 'active' if active_tab == 'overview' }}" data-tab="overview">Overview</a>
+        <a class="admin-sidebar-link {{ 'active' if active_tab == 'requests' }}" data-tab="requests">Blood Requests</a>
+        <a class="admin-sidebar-link {{ 'active' if active_tab == 'donors' }}" data-tab="donors">Donors</a>
+        <a class="admin-sidebar-link {{ 'active' if active_tab == 'units' }}" data-tab="units">Mobile Units</a>
+        <a class="admin-sidebar-link {{ 'active' if active_tab == 'messages' }}" data-tab="messages">Messages</a>
+        <div class="admin-sidebar-foot">
+            <a href="{{ url_for('admin_logout') }}" class="admin-sidebar-link">Logout</a>
+        </div>
+    </aside>
+
+    <div class="admin-content">
+
+        <div id="tab-overview" class="admin-tab-panel {{ 'active' if active_tab == 'overview' }}">
+            <h1>Overview</h1>
+            <div class="admin-stats-grid">
+                <div class="card admin-stat-card">
+                    <div class="stat-number">{{ stats.total_donors }}</div>
+                    <div class="stat-label">Total Donors</div>
+                </div>
+                <div class="card admin-stat-card">
+                    <div class="stat-number">{{ stats.open_requests }}</div>
+                    <div class="stat-label">Open Requests</div>
+                </div>
+                <div class="card admin-stat-card">
+                    <div class="stat-number">{{ stats.active_units }}</div>
+                    <div class="stat-label">Active Units</div>
+                </div>
+                <div class="card admin-stat-card">
+                    <div class="stat-number">{{ stats.messages_sent }}</div>
+                    <div class="stat-label">Messages Sent</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-requests" class="admin-tab-panel {{ 'active' if active_tab == 'requests' }}">
+            <h1>Blood Requests</h1>
+            <div class="card table-wrap" style="padding:0;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th><th>Name</th><th>Phone</th><th>Blood Type</th>
+                            <th>Location</th><th>Urgency</th><th>Status</th><th>Matched Donor</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in requests %}
+                        <tr>
+                            <td>BC-{{ "%06d"|format(r.id) }}</td>
+                            <td>{{ r.requester_name }}</td>
+                            <td>{{ r.phone }}</td>
+                            <td><span class="blood-tag">{{ r.blood_type_needed }}</span></td>
+                            <td>{{ r.location }}</td>
+                            <td><span class="urgency-tag urgency-{{ r.urgency|lower }}">{{ r.urgency }}</span></td>
+                            <td><span class="status-pill {{ r.status }}">{{ r.status|capitalize }}</span></td>
+                            <td>{{ r.matched_donor.full_name if r.matched_donor else "Unmatched" }}</td>
+                            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                                {% if r.status == 'open' %}
+                                <form method="POST" action="{{ url_for('admin_fulfill_request', request_id=r.id) }}">
+                                    <button type="submit" class="btn btn-primary btn-sm">Fulfill</button>
+                                </form>
+                                {% endif %}
+                                <form method="POST" action="{{ url_for('admin_delete_request', request_id=r.id) }}"
+                                      onsubmit="return confirm('Delete this request?');">
+                                    <button type="submit" class="btn btn-outline btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="9" class="empty-state">No blood requests yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-donors" class="admin-tab-panel {{ 'active' if active_tab == 'donors' }}">
+            <h1>Donors</h1>
+            <div class="card table-wrap" style="padding:0;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th><th>Email</th><th>Phone</th><th>Blood Type</th><th>Province</th>
+                            <th>Points</th><th>Donations</th><th>Joined</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in donors %}
+                        <tr>
+                            <td>{{ d.full_name }}</td>
+                            <td>{{ d.email }}</td>
+                            <td>{{ d.phone }}</td>
+                            <td><span class="blood-tag">{{ d.blood_type }}</span></td>
+                            <td>{{ d.province or "-" }}</td>
+                            <td>{{ d.points }}</td>
+                            <td>{{ donation_counts.get(d.id, 0) }}</td>
+                            <td>{{ d.created_at.strftime("%Y-%m-%d") }}</td>
+                            <td><button type="button" class="btn btn-outline btn-sm js-message-donor" data-donor-id="{{ d.id }}">Message</button></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="9" class="empty-state">No donors yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-units" class="admin-tab-panel {{ 'active' if active_tab == 'units' }}">
+            <h1>Mobile Units</h1>
+            <div class="card table-wrap" style="padding:0;">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Name</th><th>Location</th><th>Province</th><th>Blood Stock</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for u in units %}
+                        <tr>
+                            <td>{{ u.name }}</td>
+                            <td>{{ u.location_name }}</td>
+                            <td>{{ u.province }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin_update_unit', unit_id=u.id) }}" style="display:flex; gap:8px; align-items:center;">
+                                    <select name="blood_stock" class="stock-select">
+                                        <option value="high" {{ 'selected' if u.blood_stock == 'high' }}>High</option>
+                                        <option value="medium" {{ 'selected' if u.blood_stock == 'medium' }}>Medium</option>
+                                        <option value="low" {{ 'selected' if u.blood_stock == 'low' }}>Low</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                </form>
+                            </td>
+                            <td><span class="status-pill {{ 'completed' if u.is_active else 'pending' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin_update_unit', unit_id=u.id) }}">
+                                    <input type="hidden" name="blood_stock" value="{{ u.blood_stock }}">
+                                    <input type="hidden" name="toggle_active" value="1">
+                                    <button type="submit" class="btn btn-outline btn-sm">{{ 'Deactivate' if u.is_active else 'Activate' }}</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="empty-state">No mobile units yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-messages" class="admin-tab-panel {{ 'active' if active_tab == 'messages' }}">
+            <h1>Messages</h1>
+            <div class="card" style="margin-bottom:24px;">
+                <h2>Send a Message</h2>
+                <form method="POST" action="{{ url_for('admin_message', donor_id=0) }}" id="composeMessageForm" class="compose-message-form">
+                    <div class="form-group">
+                        <label class="static-label" for="composeDonorSelect">Donor</label>
+                        <select id="composeDonorSelect" name="donor_select" required>
+                            <option value="" disabled selected>Select a donor</option>
+                            {% for d in donors %}
+                                <option value="{{ d.id }}">{{ d.full_name }} ({{ d.email }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="static-label" for="content">Message</label>
+                        <textarea id="content" name="content" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+
+            <div class="card table-wrap" style="padding:0;">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Donor</th><th>Message</th><th>Sent</th><th>Read Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for m in messages %}
+                        <tr>
+                            <td>{{ m.recipient.full_name if m.recipient else "N/A" }}</td>
+                            <td>{{ m.content[:80] }}{{ "..." if m.content|length > 80 }}</td>
+                            <td>{{ m.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                            <td><span class="status-pill {{ 'completed' if m.is_read else 'pending' }}">{{ 'Read' if m.is_read else 'Unread' }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="empty-state">No messages sent yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}BloodConnect Rwanda - Save Lives, Donate Blood{% endblock %}
+{% block content %}
+
+<section class="hero">
+    <div class="hero-inner">
+        <h1>Every Drop <span class="accent">Counts.</span></h1>
+        <p class="hero-sub">Connecting blood donors with those who need it most, in real time, across Rwanda.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Donate Blood</a>
+            <a href="{{ url_for('request_blood') }}" class="btn btn-outline-light">Request Blood</a>
+        </div>
+        <div class="hero-stats">
+            <div>
+                <div class="hero-stat-value"><span data-count-target="280">0</span>+</div>
+                <div class="hero-stat-label">Units Needed Daily</div>
+            </div>
+            <div>
+                <div class="hero-stat-value"><span data-count-target="58688">0</span></div>
+                <div class="hero-stat-label">Donors</div>
+            </div>
+            <div>
+                <div class="hero-stat-value"><span data-count-target="84383">0</span></div>
+                <div class="hero-stat-label">Units Collected</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="urgency-ticker">
+    <span class="icon-inline">{{ icons.icon_alert_triangle(20, '#fff') }}</span> <strong>Critical blood shortage in Kigali.</strong> O- and B- donors needed urgently. Donate today. Call RBC: <strong>+250 788 305 000</strong>
+</div>
+
+<section class="map-section">
+    <div class="container">
+        <div class="map-section-header">
+            <h2>Live Mobile Blood Unit Locations</h2>
+            <span class="live-indicator"><span class="live-dot"></span> Live</span>
+        </div>
+        <div class="leaflet-map-wrap">
+            <div id="homeMap" class="leaflet-map" data-lat="-1.9441" data-lng="30.0619" data-zoom="12"></div>
+        </div>
+        <div class="map-legend">
+            <span><span class="legend-dot high"></span> High stock</span>
+            <span><span class="legend-dot medium"></span> Medium stock</span>
+            <span><span class="legend-dot low"></span> Low stock</span>
+        </div>
+    </div>
+</section>
+
+<section class="stats section" id="stats">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="card stat-card">
+                <div class="stat-icon">{{ icons.icon_heart_drop(24) }}</div>
+                <div class="stat-number">280</div>
+                <div class="stat-label">units needed daily</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-icon">{{ icons.icon_badge(24) }}</div>
+                <div class="stat-number">58,688</div>
+                <div class="stat-label">donors in 2024</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-icon">{{ icons.icon_star(24) }}</div>
+                <div class="stat-number">84,383</div>
+                <div class="stat-label">units collected</div>
+            </div>
+        </div>
+        <p class="stat-source">Source: Rwanda Biomedical Centre (RBC), 2024</p>
+    </div>
+</section>
+
+<section class="how-it-works section" id="how-it-works">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">Three simple steps between you and saving a life.</p>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-icon-visual">{{ icons.icon_user(28, '#CC0000') }}</div>
+                <div class="step-icon">1</div>
+                <h3>Create Your Profile</h3>
+                <p>Register and set up your donor profile with your blood type and location.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-icon-visual">{{ icons.icon_link(28) }}</div>
+                <div class="step-icon">2</div>
+                <h3>Get Matched</h3>
+                <p>Get matched with urgent blood requests near you based on your blood type.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-icon-visual">{{ icons.icon_heart_drop(28) }}</div>
+                <div class="step-icon">3</div>
+                <h3>Donate &amp; Earn</h3>
+                <p>Donate blood, save a life, and earn points and badges for every contribution.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="testimonials section">
+    <div class="container">
+        <h2 class="section-title">Voices of Our Donors</h2>
+        <p class="section-subtitle">Real people, real impact across Rwanda.</p>
+        <div class="testimonial-grid">
+            <div class="card testimonial-card">
+                <p class="testimonial-quote">"I found out a newborn needed O- blood and I was matched within minutes. Knowing I helped save a life that same day is unforgettable."</p>
+                <div class="testimonial-person">
+                    <div class="testimonial-avatar">JU</div>
+                    <div>
+                        <p class="testimonial-name">Jeanne Uwimana</p>
+                        <p class="testimonial-role">Donor, Kigali</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card testimonial-card">
+                <p class="testimonial-quote">"The points and badges keep me motivated. I'm at Gold level now and my whole family donates with me."</p>
+                <div class="testimonial-person">
+                    <div class="testimonial-avatar">ED</div>
+                    <div>
+                        <p class="testimonial-name">Eric Dushime</p>
+                        <p class="testimonial-role">Donor, Musanze</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card testimonial-card">
+                <p class="testimonial-quote">"Requesting blood for my father was terrifying, but BloodConnect matched us with a donor in under an hour."</p>
+                <div class="testimonial-person">
+                    <div class="testimonial-avatar">AK</div>
+                    <div>
+                        <p class="testimonial-name">Aline Keza</p>
+                        <p class="testimonial-role">Requester, Huye</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-banner section">
+    <div class="container cta-inner" style="text-align:center;">
+        <h2>Every drop counts. Every donor matters.</h2>
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Join as a Donor Today</a>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+{%- import "_icons.html" as icons -%}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BloodConnect Rwanda{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%B8%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+    <header class="navbar" id="siteNavbar">
+        <div class="navbar-inner">
+            <a href="{{ url_for('index') }}" class="logo">
+                <span class="logo-icon icon-inline" aria-hidden="true">{{ icons.blood_drop(28) }}</span>
+                <span class="logo-text">BloodConnect<span class="logo-sub">Rwanda</span></span>
+            </a>
+            <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="nav-links" id="navLinks">
+                <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' else '' }}">Home</a>
+                <a href="{{ url_for('find_units') }}" class="{{ 'active' if request.endpoint == 'find_units' else '' }}">Find Units</a>
+                <a href="{{ url_for('request_blood') }}" class="{{ 'active' if request.endpoint == 'request_blood' else '' }}">Request Blood</a>
+                <a href="{{ url_for('education') }}" class="{{ 'active' if request.endpoint == 'education' else '' }}">Education</a>
+                {% if current_donor %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-dashboard-link {{ 'active' if request.endpoint == 'dashboard' else '' }}">
+                        Dashboard
+                        {% if unread_messages_count %}<span class="nav-badge">{{ unread_messages_count }}</span>{% endif %}
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm" style="margin-left:12px;">Log Out</a>
+                {% else %}
+                    <div class="nav-auth-group">
+                        <a href="{{ url_for('login') }}" class="nav-pill nav-pill-outline {{ 'active' if request.endpoint == 'login' else '' }}">Login</a>
+                        <a href="{{ url_for('register') }}" class="nav-pill nav-pill-solid {{ 'active' if request.endpoint == 'register' else '' }}">
+                            <span>Register</span>
+                            <svg class="nav-pill-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </a>
+                    </div>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <div class="toast-container" id="toastContainer">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast toast-{{ category }}">
+                        <span class="toast-message">{{ message }}</span>
+                        <button class="toast-close" aria-label="Dismiss">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="logo-icon icon-inline" aria-hidden="true">{{ icons.blood_drop(24) }}</span>
+                <span class="footer-brand-text">BloodConnect <span>Rwanda</span></span>
+                <p>Connecting blood donors with those who need it most, in real time, across Rwanda.</p>
+            </div>
+            <div class="footer-links">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('find_units') }}">Find Units</a>
+                <a href="{{ url_for('request_blood') }}">Request Blood</a>
+                <a href="{{ url_for('education') }}">Education</a>
+                <a href="{{ url_for('admin') }}">Admin</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; {{ current_year }} BloodConnect Rwanda. All rights reserved.</p>
+            <p class="footer-sub">In partnership with Rwanda Biomedical Centre (RBC), Blood Transfusion Division.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

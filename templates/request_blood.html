@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Emergency Blood Request - BloodConnect Rwanda{% endblock %}
+{% block content %}
+
+<section class="section">
+    <div class="container container-narrow">
+
+        <div class="warning-banner">
+            <span class="icon-inline">{{ icons.icon_alert_triangle(20, '#fff') }}</span> For life-threatening emergencies only. If the patient is in immediate danger, call
+            <strong>+250 788 305 000</strong> or go to the nearest hospital right away.
+        </div>
+
+        {% if result %}
+        <div class="card confirmation-card request-card">
+            <h1>Request Submitted</h1>
+            <p>Your emergency blood request has been logged. Share these details to track your request:</p>
+            <p class="reference-box">Reference: {{ result.reference }}</p>
+            <div class="otp-box">{{ result.otp }}</div>
+            {% if result.matched %}
+                <p class="match-success">{{ icons.icon_check_circle(18, '#16A34A') }} A compatible donor has been matched and notified.</p>
+            {% else %}
+                <p class="match-pending">We are still searching for a compatible donor. Your request remains on the active board below.</p>
+            {% endif %}
+            <a href="{{ url_for('request_blood') }}" class="btn btn-outline">Submit Another Request</a>
+        </div>
+        {% else %}
+
+        <div class="card request-card">
+            <h1 class="form-title">Request Blood</h1>
+            <p class="form-subtitle">Fill in the details below. A 6-digit OTP will be generated so you can track this request.</p>
+
+            <form method="POST" action="{{ url_for('request_blood') }}" novalidate id="requestBloodForm">
+                <div class="form-group">
+                    <label class="static-label" for="requester_name">Requester Name</label>
+                    <input type="text" id="requester_name" name="requester_name" required
+                           value="{{ form_data.get('requester_name', '') }}">
+                    <span class="field-error">{{ errors.get('requester_name', '') }}</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="static-label" for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" required
+                           value="{{ form_data.get('phone', '') }}">
+                    <span class="field-error">{{ errors.get('phone', '') }}</span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="static-label" for="blood_type_needed">Blood Type Needed</label>
+                        <select id="blood_type_needed" name="blood_type_needed" required>
+                            <option value="" disabled {{ 'selected' if not form_data.get('blood_type_needed') }}>Select blood type</option>
+                            {% for bt in blood_types %}
+                                <option value="{{ bt }}" {{ 'selected' if form_data.get('blood_type_needed') == bt }}>{{ bt }}</option>
+                            {% endfor %}
+                        </select>
+                        <span class="field-error">{{ errors.get('blood_type_needed', '') }}</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="static-label" for="location">Hospital or Location</label>
+                        <input type="text" id="location" name="location" required
+                               value="{{ form_data.get('location', '') }}">
+                        <span class="field-error">{{ errors.get('location', '') }}</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="static-label">Urgency Level</label>
+                    <input type="hidden" id="urgency" name="urgency" value="{{ form_data.get('urgency', '') }}">
+                    <div class="urgency-cards" id="urgencyCards">
+                        <div class="urgency-card critical {{ 'selected' if form_data.get('urgency') == 'Critical' }}" data-value="Critical">
+                            <div class="urgency-card-icon">{{ icons.icon_alert_circle(32, '#CC0000') }}</div>
+                            <div class="urgency-card-title">Critical</div>
+                            <div class="urgency-card-desc">Life at immediate risk</div>
+                        </div>
+                        <div class="urgency-card high {{ 'selected' if form_data.get('urgency') == 'High' }}" data-value="High">
+                            <div class="urgency-card-icon">{{ icons.icon_alert_triangle(32, '#D97706') }}</div>
+                            <div class="urgency-card-title">High</div>
+                            <div class="urgency-card-desc">Needed within hours</div>
+                        </div>
+                        <div class="urgency-card normal {{ 'selected' if form_data.get('urgency') == 'Normal' }}" data-value="Normal">
+                            <div class="urgency-card-icon">{{ icons.icon_check_circle(32, '#16A34A') }}</div>
+                            <div class="urgency-card-title">Normal</div>
+                            <div class="urgency-card-desc">Planned donation</div>
+                        </div>
+                    </div>
+                    <span class="field-error">{{ errors.get('urgency', '') }}</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="static-label" for="relationship">Relationship to Patient</label>
+                    <select id="relationship" name="relationship" required>
+                        <option value="" disabled {{ 'selected' if not form_data.get('relationship') }}>Select relationship</option>
+                        {% for r in ["Self", "Family", "Hospital/Clinic", "Organization"] %}
+                            <option value="{{ r }}" {{ 'selected' if form_data.get('relationship') == r }}>{{ r }}</option>
+                        {% endfor %}
+                    </select>
+                    <span class="field-error">{{ errors.get('relationship', '') }}</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span class="btn-spinner"></span>
+                    <span class="btn-label">Submit Emergency Request</span>
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="active-board section">
+            <h2>Active Requests</h2>
+            {% if open_requests %}
+            <div class="requests-grid">
+                {% for req in open_requests %}
+                <div class="card request-card-item">
+                    <div class="request-card-top">
+                        <span class="blood-tag">{{ req.blood_type_needed }}</span>
+                        <span class="urgency-tag urgency-{{ req.urgency|lower }}">{{ req.urgency }}</span>
+                    </div>
+                    <p class="request-location">{{ req.location }}</p>
+                    <p class="request-time">Posted {{ req.created_at.strftime("%Y-%m-%d %H:%M") }} UTC</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-state">No active requests right now.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

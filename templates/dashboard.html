@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}My Dashboard - BloodConnect Rwanda{% endblock %}
+{% block content %}
+
+<section class="section" style="padding-top:40px;">
+    <div class="container">
+
+        <div class="dashboard-topbar">
+            <div>
+                <h1 class="greeting-name">Welcome back, {{ donor.full_name }}</h1>
+                <p class="dashboard-sub">Thank you for being a lifesaver in {{ donor.province or "Rwanda" }}.</p>
+            </div>
+            <div class="blood-type-badge">{{ donor.blood_type }}</div>
+        </div>
+
+        {% if matched_requests %}
+        <div class="card emergency-match-card" id="matched-requests">
+            <h2>{{ icons.icon_alert_triangle(20, '#CC0000') }} Emergency Requests Matched To You</h2>
+            {% for req in matched_requests %}
+            <div class="matched-request-row">
+                <div>
+                    <strong>{{ req.blood_type_needed }}</strong> needed at
+                    <strong>{{ req.location }}</strong>.
+                    Urgency: <span class="urgency-tag urgency-{{ req.urgency|lower }}">{{ req.urgency }}</span>
+                </div>
+                <form method="POST" action="{{ url_for('i_am_coming', request_id=req.id) }}" class="js-coming-form">
+                    <button type="submit" class="btn btn-primary btn-sm">I Am Coming</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="dashboard-layout">
+            <aside class="dashboard-sidebar">
+                <a href="#overview" class="active">Overview</a>
+                <a href="#donations">Donations</a>
+                <a href="#badges">Badges</a>
+                <a href="#home-visit">Home Visit</a>
+                <a href="#messages">Messages {% if unread_count %}<span class="nav-badge">{{ unread_count }}</span>{% endif %}</a>
+            </aside>
+
+            <div class="dashboard-main">
+
+                <div id="overview" class="stat-row-4">
+                    <div class="card dashboard-stat-card">
+                        <div class="dsc-icon">{{ icons.icon_heart_drop(22) }}</div>
+                        <div class="dsc-value" id="donorDonationCount">{{ donation_count }}</div>
+                        <div class="dsc-label">Total Donations</div>
+                    </div>
+                    <div class="card dashboard-stat-card">
+                        <div class="dsc-icon">{{ icons.icon_star(22) }}</div>
+                        <div class="dsc-value" id="donorPointsStat">{{ donor.points }}</div>
+                        <div class="dsc-label">Points Earned</div>
+                    </div>
+                    <div class="card dashboard-stat-card">
+                        <div class="dsc-icon">{{ icons.icon_badge(22) }}</div>
+                        <div class="dsc-value">{{ earned_badges[-1] if earned_badges else "None yet" }}</div>
+                        <div class="dsc-label">Badge Level</div>
+                    </div>
+                    <div class="card dashboard-stat-card">
+                        <div class="dsc-icon">{{ icons.icon_calendar(22) }}</div>
+                        <div class="dsc-value">{{ next_eligible }}</div>
+                        <div class="dsc-label">Next Donation Eligible</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom:24px;">
+                    <h2>Progress to Next Badge</h2>
+                    <div class="points-count" id="donorPointsValue">{{ donor.points }} pts</div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="progressBarFill" style="width: {{ progress_pct }}%;"></div>
+                    </div>
+                    <p class="progress-label" id="progressLabelText">
+                        {% if next_badge %}
+                            {{ progress_pct }}% to your <strong>{{ next_badge }}</strong> badge ({{ threshold }} donations)
+                        {% else %}
+                            You've earned every badge. Amazing work!
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="card" id="badges" style="margin-bottom:24px;">
+                    <h2>Your Badges</h2>
+                    <div class="badges-grid">
+                        {% set badge_colors = {'Bronze': '#CD7F32', 'Silver': '#A8A9AD', 'Gold': '#FFD700'} %}
+                        {% for badge in all_badges %}
+                            <div class="badge-card {{ badge|lower }} {{ 'earned' if badge in earned_badges else 'locked' }}" data-badge="{{ badge }}">
+                                {% if badge not in earned_badges %}<span class="lock-icon">{{ icons.icon_lock(24, '#999') }}</span>{% endif %}
+                                <div class="badge-icon">{{ icons.icon_shield(40, badge_colors[badge]) }}</div>
+                                <span class="badge-label badge-label-{{ badge|lower }}">{{ icons.icon_shield(12) }}{{ badge|upper }}</span>
+                                <div class="badge-requirement">
+                                    {% if badge == 'Bronze' %}1 donation{% elif badge == 'Silver' %}3 donations{% else %}5 donations{% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card" id="donations" style="margin-bottom:24px;">
+                    <h2>Donation History</h2>
+                    {% if donations %}
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Date</th><th>Mobile Unit</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for d in donations %}
+                                <tr>
+                                    <td>{{ d.date }}</td>
+                                    <td>{{ d.unit }}</td>
+                                    <td><span class="status-pill {{ d.status|lower }}">{{ d.status }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="empty-state">No donations yet. Your first donation could save up to 3 lives!</p>
+                    {% endif %}
+                </div>
+
+                <div class="card collapsible-card" id="home-visit" style="margin-bottom:24px;">
+                    <button type="button" class="collapsible-header">
+                        <h2>Request a Home Visit</h2>
+                        <span class="chevron"></span>
+                    </button>
+                    <div class="collapsible-body">
+                        <div class="collapsible-body-inner">
+                            <p class="form-subtitle" style="text-align:left;">A phlebotomy team can come collect your donation at home.</p>
+                            <form method="POST" action="{{ url_for('home_visit') }}" novalidate>
+                                <div class="form-group">
+                                    <label class="static-label" for="address">Address</label>
+                                    <input type="text" id="address" name="address" required>
+                                    <span class="field-error"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="static-label" for="preferred_date">Preferred Date</label>
+                                    <input type="date" id="preferred_date" name="preferred_date" required>
+                                    <span class="field-error"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="static-label" for="reason">Reason (optional)</label>
+                                    <textarea id="reason" name="reason" rows="3"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <span class="btn-spinner"></span>
+                                    <span class="btn-label">Submit Request</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="messages">
+                    <h2>Messages from RBC</h2>
+                    {% if messages %}
+                        {% for m in messages %}
+                        <div class="message-item {{ 'unread' if not m.is_read }}" data-message-id="{{ m.id }}">
+                            <div class="message-content">{{ m.content }}{% if not m.is_read %}<span class="message-unread-badge">Unread</span>{% endif %}</div>
+                            <div class="message-time">{{ m.created_at.strftime("%Y-%m-%d %H:%M") }} UTC{% if not m.is_read %} &middot; tap to mark as read{% endif %}</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="empty-state">No messages yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="dashboard-actions">
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

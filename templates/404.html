@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found - BloodConnect Rwanda{% endblock %}
+{% block content %}
+
+<section class="error-page">
+    <div class="error-code">404</div>
+    <h1>Page Not Found</h1>
+    <p class="error-message">The page you're looking for doesn't exist or may have been moved. Let's get you back to saving lives.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Go Home</a>
+</section>
+
+{% endblock %}

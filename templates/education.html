@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Learn About Blood Donation - BloodConnect Rwanda{% endblock %}
+{% block content %}
+
+<section class="edu-hero">
+    <h1>Know Before You Donate</h1>
+    <p>Everything you need to know about blood donation in Rwanda: myths, eligibility, and how the process works.</p>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2 class="subsection-title">Myths &amp; Facts</h2>
+        <p class="section-subtitle" style="text-align:left; max-width:none; margin-bottom:20px;">Hover or tap a card to flip it.</p>
+        <div class="myth-fact-grid">
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-front myth-card-front"><span class="myth-label">Myth</span><p class="myth-text">"Donating blood is painful"</p></div>
+                    <div class="flip-back fact-card-back"><span class="fact-label">Fact</span><p class="fact-text">You may feel a small pinch but most donors feel nothing.</p></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-front myth-card-front"><span class="myth-label">Myth</span><p class="myth-text">"I will get sick if I donate"</p></div>
+                    <div class="flip-back fact-card-back"><span class="fact-label">Fact</span><p class="fact-text">Your body replenishes blood within 24-48 hours.</p></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-front myth-card-front"><span class="myth-label">Myth</span><p class="myth-text">"Women cannot donate"</p></div>
+                    <div class="flip-back fact-card-back"><span class="fact-label">Fact</span><p class="fact-text">Women can donate as long as they meet eligibility criteria.</p></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-front myth-card-front"><span class="myth-label">Myth</span><p class="myth-text">"I can get HIV from donating"</p></div>
+                    <div class="flip-back fact-card-back"><span class="fact-label">Fact</span><p class="fact-text">All equipment is sterile and used only once.</p></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-front myth-card-front"><span class="myth-label">Myth</span><p class="myth-text">"Donating weakens you permanently"</p></div>
+                    <div class="flip-back fact-card-back"><span class="fact-label">Fact</span><p class="fact-text">Donors return to normal activity the same day.</p></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-front myth-card-front"><span class="myth-label">Myth</span><p class="myth-text">"I don't know my blood type so I cannot donate"</p></div>
+                    <div class="flip-back fact-card-back"><span class="fact-label">Fact</span><p class="fact-text">RBC will test your blood type when you go to donate.</p></div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="subsection-title">Eligibility Checklist</h2>
+        <div class="card checklist-card">
+            <ul class="checklist">
+                <li><span class="check-icon">{{ icons.icon_check(14, '#fff') }}</span> Age 18-65</li>
+                <li><span class="check-icon">{{ icons.icon_check(14, '#fff') }}</span> Weight above 50kg</li>
+                <li><span class="check-icon">{{ icons.icon_check(14, '#fff') }}</span> Good health</li>
+                <li><span class="check-icon">{{ icons.icon_check(14, '#fff') }}</span> No donation in the last 3 months</li>
+                <li><span class="check-icon">{{ icons.icon_check(14, '#fff') }}</span> Not pregnant</li>
+            </ul>
+        </div>
+
+        <h2 class="subsection-title">Frequently Asked Questions</h2>
+        <div class="accordion" id="faqAccordion">
+            <div class="accordion-item">
+                <button type="button" class="accordion-header">
+                    How long does the donation process take?
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p>The whole visit takes about 30-45 minutes, though the actual blood draw only takes 8-10 minutes.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button type="button" class="accordion-header">
+                    Is blood donation safe?
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p>Yes. All needles and collection kits are sterile, single-use, and disposed of safely after every donation.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button type="button" class="accordion-header">
+                    Do I get any rewards for donating?
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p>Yes. Registered donors earn points for every completed donation and unlock Bronze, Silver, and Gold badges on their dashboard.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button type="button" class="accordion-header">
+                    How does BloodConnect match me to a request?
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p>When someone submits an emergency blood request, our system automatically searches for registered donors with a matching blood type and notifies the closest available match.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button type="button" class="accordion-header">
+                    Can I request a home visit instead of going to a center?
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p>Yes. Logged-in donors can request a home visit from their dashboard, and an RBC phlebotomy team will contact them to schedule collection.</p>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="subsection-title">Blood Types Explained</h2>
+        <div class="table-wrap card" style="padding:0;">
+            <table class="data-table compat-table">
+                <thead>
+                    <tr><th>Blood Type</th><th>Can Donate To</th><th>Can Receive From</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td class="donor-cell">A+</td><td>A+, AB+</td><td>A+, A-, O+, O-</td></tr>
+                    <tr><td class="donor-cell">A-</td><td>A+, A-, AB+, AB-</td><td>A-, O-</td></tr>
+                    <tr><td class="donor-cell">B+</td><td>B+, AB+</td><td>B+, B-, O+, O-</td></tr>
+                    <tr><td class="donor-cell">B-</td><td>B+, B-, AB+, AB-</td><td>B-, O-</td></tr>
+                    <tr><td class="donor-cell">O+</td><td>O+, A+, B+, AB+</td><td>O+, O-</td></tr>
+                    <tr><td class="donor-cell">O-</td><td>Everyone (universal donor)</td><td>O-</td></tr>
+                    <tr><td class="donor-cell">AB+</td><td>AB+</td><td>Everyone (universal recipient)</td></tr>
+                    <tr><td class="donor-cell">AB-</td><td>AB+, AB-</td><td>AB-, A-, B-, O-</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

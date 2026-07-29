@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Find Mobile Units - BloodConnect Rwanda{% endblock %}
+{% block content %}
+
+<section class="units-hero">
+    <div class="container">
+        <h1 class="section-title">Find Mobile Blood Units</h1>
+        <p class="section-subtitle">Locate active RBC mobile donation units near you, updated live.</p>
+    </div>
+</section>
+
+<section class="map-section" style="padding-top:0;">
+    <div class="container">
+        <div class="map-section-header">
+            <span class="live-indicator"><span class="live-dot"></span> Live</span>
+        </div>
+        <div class="leaflet-map-wrap">
+            <div id="unitsMap" class="leaflet-map tall" data-lat="-1.9441" data-lng="30.0619" data-zoom="8"></div>
+        </div>
+        <div class="map-legend">
+            <span><span class="legend-dot high"></span> High stock</span>
+            <span><span class="legend-dot medium"></span> Medium stock</span>
+            <span><span class="legend-dot low"></span> Low stock</span>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0;">
+    <div class="container">
+        <div class="filter-bar" id="unitFilterBar">
+            <button type="button" class="filter-btn active" data-province="all">All Units</button>
+            {% for p in provinces %}
+                <button type="button" class="filter-btn" data-province="{{ p }}">{{ p }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="units-grid" id="unitsGrid">
+            {% for unit in units %}
+            <div class="card unit-card" data-province="{{ unit.province }}">
+                <div class="unit-card-top">
+                    <h3>{{ icons.icon_pin(16) }} {{ unit.name }}</h3>
+                    <span class="stock-badge stock-{{ unit.blood_stock }}"><span class="stock-dot"></span>{{ unit.blood_stock|capitalize }}</span>
+                </div>
+                <p class="unit-location">{{ unit.location_name }}</p>
+                <p class="unit-province">{{ unit.province }} Province</p>
+                <p class="unit-updated">Last updated: {{ unit.last_updated.strftime("%Y-%m-%d %H:%M") }} UTC</p>
+                <a class="btn btn-outline btn-sm" target="_blank" rel="noopener"
+                   href="https://www.google.com/maps/dir/?api=1&destination={{ unit.latitude }},{{ unit.longitude }}">Get Directions</a>
+            </div>
+            {% else %}
+            <p class="empty-state">No mobile units available right now.</p>
+            {% endfor %}
+        </div>
+
+        <p class="map-note">Map data updates every 30 minutes. Contact RBC on <strong>+250 788 305 000</strong> for emergencies.</p>
+    </div>
+</section>
+
+{% endblock %}

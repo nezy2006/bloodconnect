@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}Login - BloodConnect Rwanda{% endblock %}
+{% block content %}
+
+<section class="auth-section" style="min-height: calc(100vh - 70px); display:flex; align-items:center;">
+    <div class="container container-narrow">
+        <div class="card login-card">
+            <div class="login-logo icon-inline" style="justify-content:center;">{{ icons.blood_drop(36) }}</div>
+            <h1 class="form-title">Welcome Back</h1>
+            <p class="form-subtitle">Log in to manage your donor profile.</p>
+
+            <form method="POST" action="{{ url_for('login') }}" novalidate id="loginForm">
+                <div class="field-group has-icon">
+                    <span class="field-icon">{{ icons.icon_user(18) }}</span>
+                    <input type="email" id="email" name="email" placeholder=" " required
+                           value="{{ form_data.get('email', '') }}">
+                    <label for="email">Email</label>
+                </div>
+                <span class="field-error"></span>
+
+                <div class="field-group has-icon" style="position:relative;">
+                    <span class="field-icon">{{ icons.icon_lock(18, '#888') }}</span>
+                    <input type="password" id="password" name="password" placeholder=" " required>
+                    <label for="password">Password</label>
+                    <button type="button" class="password-toggle" data-target="password">Show</button>
+                </div>
+                <span class="field-error">{{ errors.get('general', '') }}</span>
+
+                <div class="form-extra-row">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember_me" style="width:auto;">
+                        Remember me
+                    </label>
+                    <a href="#">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span class="btn-spinner"></span>
+                    <span class="btn-label">Log In</span>
+                </button>
+            </form>
+
+            <p class="form-footer-link">Don't have an account? <a href="{{ url_for('register') }}">Register</a></p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
